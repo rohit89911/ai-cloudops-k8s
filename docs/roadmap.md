@@ -6,7 +6,7 @@
 |---|---|
 | Agent logic: rules, guardrails, approval flow, API, LLM parsing | 27 unit tests, ruff clean, run in CI |
 | Dockerfile | built in CI |
-| YAML manifests | linted with yamllint in CI; not applied to a live cluster by CI |
+| YAML manifests | linted with yamllint in CI; the agent, alert-rule and demo manifests are also applied by the e2e job |
 | Core stack on kind: `bootstrap.sh core` (kube-prometheus-stack, Loki, agent), alert rules, the four demo failures, approval in dry-run | **run end to end in CI** (`e2e-kind` workflow, rules-only mode, about 9 minutes) |
 | Optional stack: Ollama, K8sGPT, Kyverno, Trivy, OpenCost, Argo CD, `make up-ai` / `up-security` | written against the public charts; **not run in CI yet** |
 | Ollama + qwen2.5:7b answer quality | not yet measured on the demo failures (CI runs without the LLM) |
