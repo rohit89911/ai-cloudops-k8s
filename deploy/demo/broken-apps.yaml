@@ -1,0 +1,60 @@
+# Four deliberately broken workloads. Each triggers one alert so the agent has something to do.
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: crashloop, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: crashloop}}
+  template:
+    metadata: {labels: {app: crashloop}}
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          command: ["sh", "-c", "echo 'fatal: cannot read /etc/app/config.yaml' >&2; exit 1"]
+          resources: {limits: {memory: 32Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: oom, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: oom}}
+  template:
+    metadata: {labels: {app: oom}}
+    spec:
+      containers:
+        - name: app
+          image: busybox:1.36
+          command: ["sh", "-c", "a=x; while true; do a=\"$a$a\"; done"]
+          resources: {limits: {memory: 32Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: badimage, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: badimage}}
+  template:
+    metadata: {labels: {app: badimage}}
+    spec:
+      containers:
+        - name: app
+          image: nginx:this-tag-does-not-exist
+          resources: {limits: {memory: 64Mi}}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: pending, namespace: demo}
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: pending}}
+  template:
+    metadata: {labels: {app: pending}}
+    spec:
+      containers:
+        - name: app
+          image: nginx:1.27
+          resources:
+            requests: {cpu: "64", memory: 1Gi}
+            limits: {memory: 1Gi}

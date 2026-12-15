@@ -1,0 +1,36 @@
+# Prometheus, Alertmanager and Grafana (Apache-2.0 chart; Grafana itself is AGPL-3.0).
+grafana:
+  adminPassword: admin        # local demo only; change for any shared cluster
+  service:
+    type: NodePort
+    nodePort: 30030
+  additionalDataSources:
+    - name: Loki
+      type: loki
+      url: http://loki.monitoring.svc.cluster.local:3100
+      access: proxy
+
+prometheus:
+  prometheusSpec:
+    # Pick up PrometheusRule objects from any namespace without needing a release label.
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    retention: 24h
+
+alertmanager:
+  config:
+    route:
+      receiver: cloudops-agent
+      group_by: [alertname, namespace, pod]
+      group_wait: 10s
+      group_interval: 1m
+      repeat_interval: 4h
+      routes:
+        - receiver: "null"
+          matchers: ['alertname=~"Watchdog|InfoInhibitor"']
+    receivers:
+      - name: "null"
+      - name: cloudops-agent
+        webhook_configs:
+          - url: http://cloudops-agent.cloudops.svc.cluster.local:8080/webhook/alertmanager
+            send_resolved: true

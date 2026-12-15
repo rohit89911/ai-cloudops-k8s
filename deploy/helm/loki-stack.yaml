@@ -1,0 +1,11 @@
+# Log storage (Loki, AGPL-3.0) and shipping (Promtail, AGPL-3.0).
+# NOTE: the loki-stack chart is deprecated upstream but is the simplest single-command setup
+# for a demo. For production move to the grafana/loki chart plus Grafana Alloy (Apache-2.0).
+loki:
+  enabled: true
+  persistence:
+    enabled: false
+promtail:
+  enabled: true
+grafana:
+  enabled: false     # Grafana comes from kube-prometheus-stack

@@ -1,0 +1,16 @@
+# Optional. Needs the k8sgpt-operator and the Ollama release from scripts/bootstrap.sh.
+# Verify the CRD fields against the operator version you install.
+apiVersion: core.k8sgpt.ai/v1alpha1
+kind: K8sGPT
+metadata:
+  name: k8sgpt-ollama
+  namespace: k8sgpt-operator-system
+spec:
+  ai:
+    enabled: true
+    backend: ollama
+    model: qwen2.5:7b
+    baseUrl: http://ollama.ollama.svc.cluster.local:11434
+    anonymized: true
+  noCache: false
+  # Set spec.version / spec.repository to pin the K8sGPT image for your cluster.

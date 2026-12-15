@@ -1,0 +1,69 @@
+# Starter guardrails in Audit mode: they report violations but never block. Switch to Enforce
+# per policy once the report is clean.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-resource-limits
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: memory-limit
+      match:
+        any:
+          - resources: {kinds: [Pod]}
+      exclude:
+        any:
+          - resources: {namespaces: [kube-system, monitoring, cloudops, kyverno]}
+      validate:
+        message: "Containers must set a memory limit."
+        pattern:
+          spec:
+            containers:
+              - resources:
+                  limits:
+                    memory: "?*"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: disallow-latest-tag
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: no-latest
+      match:
+        any:
+          - resources: {kinds: [Pod]}
+      exclude:
+        any:
+          - resources: {namespaces: [kube-system]}
+      validate:
+        message: "Use a pinned image tag, not ':latest' or no tag."
+        pattern:
+          spec:
+            containers:
+              - image: "!*:latest"
+---
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: require-non-root
+spec:
+  validationFailureAction: Audit
+  background: true
+  rules:
+    - name: run-as-non-root
+      match:
+        any:
+          - resources: {kinds: [Pod]}
+      exclude:
+        any:
+          - resources: {namespaces: [kube-system, monitoring, kyverno]}
+      validate:
+        message: "Pods should run as non-root."
+        pattern:
+          spec:
+            =(securityContext):
+              =(runAsNonRoot): "true"

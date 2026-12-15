@@ -1,0 +1,17 @@
+# Notes only; each tool is installed by scripts/bootstrap.sh with its own chart:
+#   kyverno         (Apache-2.0)  policy engine           kyverno/kyverno
+#   trivy-operator  (Apache-2.0)  vulnerability scanning  aqua/trivy-operator
+#   falco           (Apache-2.0)  runtime threat detection falcosecurity/falco
+#   opencost        (Apache-2.0)  cost allocation          opencost/opencost
+#   argo-cd         (Apache-2.0)  GitOps delivery          argo/argo-cd
+# Values below are the small overrides we apply.
+falco:
+  driver:
+    kind: modern_ebpf
+  tty: true
+opencost:
+  prometheus:
+    internal:
+      serviceName: kube-prometheus-stack-prometheus
+      namespaceName: monitoring
+      port: 9090

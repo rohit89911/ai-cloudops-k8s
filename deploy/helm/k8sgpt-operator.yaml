@@ -1,0 +1,4 @@
+# K8sGPT operator (Apache-2.0): scheduled, in-cluster scans that complement the alert-driven agent.
+# The K8sGPT custom resource is in deploy/manifests/k8sgpt.yaml.
+serviceMonitor:
+  enabled: false

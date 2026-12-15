@@ -1,0 +1,15 @@
+# Local LLM runtime (Ollama, MIT) via the community chart otwld/ollama-helm (MIT).
+# The default model is Apache-2.0 licensed. Check the licence of any model you swap in.
+ollama:
+  models:
+    pull:
+      - qwen2.5:7b
+persistentVolume:
+  enabled: true
+  size: 10Gi
+resources:
+  requests:
+    cpu: "1"
+    memory: 6Gi
+  limits:
+    memory: 8Gi
