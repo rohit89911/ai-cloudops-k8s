@@ -1,10 +1,13 @@
-.PHONY: test lint up up-ai up-security up-all demo demo-down down
+.PHONY: prereqs test lint up up-ai up-security up-all demo demo-down down
 
-test:        ## run the agent tests
-	cd agent && python -m pip install -q -e ".[dev]" && python -m pytest -q
+prereqs:     ## check this machine can run the stack
+	bash scripts/check-prereqs.sh
+
+test:        ## run the agent tests in agent/.venv (works on Debian/Ubuntu system Python)
+	cd agent && python3 -m venv .venv && .venv/bin/pip install -q -e ".[dev]" && .venv/bin/python -m pytest -q
 
 lint:        ## lint the agent
-	cd agent && python -m ruff check .
+	cd agent && python3 -m venv .venv && .venv/bin/pip install -q -e ".[dev]" && .venv/bin/python -m ruff check .
 
 up:          ## kind + Prometheus/Alertmanager/Grafana + Loki + agent
 	bash scripts/bootstrap.sh core
