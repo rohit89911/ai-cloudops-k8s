@@ -91,8 +91,8 @@ Key ones: `DRY_RUN` (default `true`), `AUTO_REMEDIATE` (default `false`), `ALLOW
 ## Status
 
 Early reference implementation (v0.1). The agent logic is covered by unit tests and linted in CI.
-The Helm values and manifests target a local kind cluster; see [docs/roadmap.md](docs/roadmap.md)
-for what has and has not been validated end to end.
+CI also brings up the core stack on kind, deploys the four broken demo apps and checks the agent's
+incidents. See [docs/roadmap.md](docs/roadmap.md) for what has and has not been validated.
 
 ## License
 

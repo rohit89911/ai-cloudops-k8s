@@ -1,0 +1,43 @@
+name: e2e-kind
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: helm/kind-action@v1
+        with:
+          install_only: true
+
+      - name: Bring up the core stack (kind, Prometheus, Alertmanager, Loki, agent)
+        run: bash scripts/bootstrap.sh core
+
+      - name: Run in rules-only mode (no LLM in CI)
+        run: |
+          kubectl -n cloudops set env deploy/cloudops-agent OLLAMA_URL=
+          kubectl -n cloudops rollout status deploy/cloudops-agent --timeout=120s
+
+      - name: Deploy the broken demo apps
+        run: bash scripts/demo.sh up
+
+      - name: Assert the agent turns failures into the right incidents
+        run: bash scripts/e2e-assert.sh
+
+      - name: Diagnostics
+        if: failure()
+        run: |
+          kubectl get pods -A || true
+          kubectl -n demo describe pods | tail -60 || true
+          kubectl -n cloudops logs deploy/cloudops-agent --tail=200 || true
+          kubectl -n monitoring get prometheusrules || true
+          curl -s http://localhost:8080/incidents | python3 -m json.tool | head -150 || true
