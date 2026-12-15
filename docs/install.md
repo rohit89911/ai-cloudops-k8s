@@ -8,6 +8,21 @@
 - RAM: about 6 GB for `make up`; add 8 GB or more for the 7B model in `make up-ai`.
   On a small machine use a smaller model in `deploy/helm/ollama.yaml` and `OLLAMA_MODEL`.
 
+## Windows without Docker Desktop
+
+Docker Desktop is not required. Use WSL2 with Ubuntu and Docker Engine (open source):
+
+```bash
+# inside Ubuntu on WSL2 (systemd enabled)
+git clone https://github.com/rohit89911/ai-cloudops-k8s && cd ai-cloudops-k8s
+bash scripts/wsl-setup.sh      # docker.io, kind, kubectl, helm; asks for your sudo password
+# open a NEW terminal, then:
+make up && make demo
+```
+
+Open http://localhost:8080 and http://localhost:3000 in your Windows browser; WSL2 forwards
+localhost. Check your organisation's policy before installing Docker Engine on a managed machine.
+
 ## Steps
 
 ```bash
